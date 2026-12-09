@@ -50,9 +50,81 @@
         }
       },
       "required": ["lan:defaultLocale"],
-      "dependentRequired": {
-        "lan:freeText": ["lan:otherLocale"],
-        "lan:otherLocale": ["lan:freeText"]
+      "additionalProperties": {
+        "$ref": "#/$defs/nested"
+      },
+      "dependentSchemas": {
+        "lan:otherLocale": {
+          "$comment": "lan:otherLocale requires lan:freeText somewhere in the attributes",
+          "not": {
+            "$ref": "#/$defs/noFreeText"
+          }
+        }
+      },
+      "if": {
+        "not": {
+          "required": ["lan:otherLocale"]
+        }
+      },
+      "then": {
+        "$comment": "lan:freeText anywhere in the attributes requires lan:otherLocale",
+        "$ref": "#/$defs/noFreeText"
+      }
+    },
+    "nested": {
+      "description": "Any value below the root of the attributes: lan:defaultLocale and lan:otherLocale are not allowed, lan:freeText applies to the members of the object that contains it",
+      "if": {
+        "type": "object"
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "lan:defaultLocale": false,
+          "lan:otherLocale": false,
+          "lan:freeText": {
+            "$ref": "#/$defs/freeText"
+          }
+        },
+        "additionalProperties": {
+          "$ref": "#/$defs/nested"
+        }
+      },
+      "else": {
+        "if": {
+          "type": "array"
+        },
+        "then": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/nested"
+          }
+        }
+      }
+    },
+    "noFreeText": {
+      "description": "A value that contains no lan:freeText at any depth",
+      "if": {
+        "type": "object"
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "lan:freeText": false
+        },
+        "additionalProperties": {
+          "$ref": "#/$defs/noFreeText"
+        }
+      },
+      "else": {
+        "if": {
+          "type": "array"
+        },
+        "then": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/noFreeText"
+          }
+        }
       }
     },
     "conventionMetadata": {

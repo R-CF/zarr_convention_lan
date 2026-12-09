@@ -41,11 +41,15 @@ The convention applies independently to each node. **There is no inheritance:** 
 
 ## Properties
 
+All properties use the `lan:` namespace prefix.
+
 | Property | Type | Required | ISO 19115-1 | Description |
 |------|:---:|:------:|:----:|-------------|
 | `lan:defaultLocale` | Locale | yes | `defaultLocale` | Locale of the ordinary attribute values |
 | `lan:otherLocale` | [Locale] | with `lan:freeText` | `otherLocale` | Additional locales, each with an `id` |
 | `lan:freeText` | object | with `lan:otherLocale` | `PT_FreeText` | Localised values, keyed by attribute name and locale id |
+
+The `lan:defaultLocale` and `lan:otherLocale` properties MUST be placed at the root `attributes` level. The `lan:freeText` property may be placed at any location in the hierarchy of attributes. It may appear multiple times in a single document and applies to the local object only.
 
 ### Locale object
 
@@ -65,7 +69,7 @@ The value of `characterEncoding` is fixed: Zarr JSON metadata is UTF-8, so the f
 
 ### lan:freeText
 
-`lan:freeText` is an object whose keys are names of attributes of the same node. Each value is an object mapping locale ids from `lan:otherLocale` to the localised string:
+`lan:freeText` is an object whose keys are names of attributes of the same object where it is placed. Each value is an object mapping locale ids from `lan:otherLocale` to the localised string:
 
 ```json
 "lan:freeText": {
@@ -78,7 +82,7 @@ This is the JSON encoding of `PT_FreeText`. Each `"<locale id>": "<string>"` pai
 
 The following rules apply. Rules 1–3 are cross-references that JSON Schema cannot express, so validators have to check them separately.
 
-1. Every key of `lan:freeText` MUST name an attribute of the same node whose value is a string.
+1. Every key of `lan:freeText` MUST name an attribute of the same object whose value is a string.
 2. Every locale id used in `lan:freeText` MUST be declared in `lan:otherLocale`.
 3. An attribute MUST NOT have more than one value for a given locale. The object encoding enforces this, because keys must be unique.
 4. Coverage MAY be partial. An attribute need not be translated into every declared locale, and a locale need not cover every attribute.

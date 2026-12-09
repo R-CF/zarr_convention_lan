@@ -1,10 +1,28 @@
 #!/usr/bin/env node
 import { readdir } from "fs/promises";
+import { existsSync } from "fs";
 import { join, extname } from "path";
 import { execSync } from "child_process";
 
 const examplesDir = "examples";
+const invalidDir = join(examplesDir, "invalid");
 const schemaFile = "schema.json";
+// Use the local copy of the ISO/TR 19115-4 schema, if present, rather than fetching it
+const mdj = existsSync("mdj.json") ? " mdj.json" : "";
+
+// Validate one file; returns true when validation succeeds
+function validates(filePath) {
+  try {
+    execSync(`node validate.js ${schemaFile} ${filePath}${mdj}`, {
+      stdio: "pipe",
+      encoding: "utf8",
+    });
+    return true;
+  } catch (error) {
+    if (error.status !== 1) throw error; // not a validation failure
+    return false;
+  }
+}
 
 async function runTests() {
   console.log("🧪 Running validation tests...\n");
@@ -22,26 +40,34 @@ async function runTests() {
     let failed = 0;
 
     for (const file of jsonFiles) {
-      const filePath = join(examplesDir, file);
       process.stdout.write(`Testing ${file}... `);
-
-      try {
-        execSync(`node validate.js ${schemaFile} ${filePath}`, {
-          stdio: "pipe",
-          encoding: "utf8",
-        });
+      if (validates(join(examplesDir, file))) {
         console.log("✅ PASSED");
         passed++;
-      } catch (error) {
+      } else {
         console.log("❌ FAILED");
-        console.log(error.stdout || error.message);
         failed++;
+      }
+    }
+
+    // Examples in examples/invalid must fail validation
+    const invalidFiles = existsSync(invalidDir)
+      ? (await readdir(invalidDir)).filter((file) => extname(file) === ".json")
+      : [];
+    for (const file of invalidFiles) {
+      process.stdout.write(`Testing invalid/${file}... `);
+      if (validates(join(invalidDir, file))) {
+        console.log("❌ FAILED (validated, but should not)");
+        failed++;
+      } else {
+        console.log("✅ PASSED (rejected)");
+        passed++;
       }
     }
 
     console.log("\n" + "=".repeat(50));
     console.log(
-      `Total: ${jsonFiles.length} | Passed: ${passed} | Failed: ${failed}`,
+      `Total: ${jsonFiles.length + invalidFiles.length} | Passed: ${passed} | Failed: ${failed}`,
     );
     console.log("=".repeat(50));
 
