@@ -47,7 +47,8 @@ if (errors.length === 0) {
       message: "locale ids must be unique",
     });
 
-  // Every lan:freeText, at any depth, refers to string members of the object that contains it
+  // Every lan:freeText, at any depth, refers to string members, or arrays with string elements,
+  // of the object that contains it
   const esc = (k) => k.replace(/~/g, "~0").replace(/\//g, "~1");
   const walk = (obj, path) => {
     if (Array.isArray(obj)) {
@@ -57,17 +58,40 @@ if (errors.length === 0) {
     if (obj === null || typeof obj !== "object") return;
     for (const [name, texts] of Object.entries(obj["lan:freeText"] ?? {})) {
       const ftPath = `${path}/lan:freeText/${esc(name)}`;
-      if (typeof obj[name] !== "string")
-        errors.push({
-          instancePath: ftPath,
-          message: "must name a string member of the same object",
-        });
-      for (const id of Object.keys(texts))
-        if (!declared.has(id))
+      const value = obj[name];
+      let maps; // [locale map, its path], skipping null entries
+      if (Array.isArray(texts)) {
+        if (!Array.isArray(value) || value.length !== texts.length) {
           errors.push({
-            instancePath: `${ftPath}/${esc(id)}`,
-            message: "locale id must be declared in lan:otherLocale",
+            instancePath: ftPath,
+            message: "must name an array member of the same object with the same length",
           });
+          maps = [];
+        } else {
+          maps = texts.flatMap((t, i) => (t === null ? [] : [[t, `${ftPath}/${i}`]]));
+          texts.forEach((t, i) => {
+            if (t !== null && typeof value[i] !== "string")
+              errors.push({
+                instancePath: `${ftPath}/${i}`,
+                message: "must be null where the array element is not a string",
+              });
+          });
+        }
+      } else {
+        if (typeof value !== "string")
+          errors.push({
+            instancePath: ftPath,
+            message: "must name a string member of the same object",
+          });
+        maps = [[texts, ftPath]];
+      }
+      for (const [map, p] of maps)
+        for (const id of Object.keys(map))
+          if (!declared.has(id))
+            errors.push({
+              instancePath: `${p}/${esc(id)}`,
+              message: "locale id must be declared in lan:otherLocale",
+            });
     }
     for (const [k, v] of Object.entries(obj))
       if (k !== "lan:freeText") walk(v, `${path}/${esc(k)}`);

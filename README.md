@@ -47,7 +47,7 @@ All properties use the `lan:` namespace prefix.
 |------|:---:|:------:|:----:|-------------|
 | `lan:defaultLocale` | Locale | yes | `defaultLocale` | Locale of the ordinary attribute values |
 | `lan:otherLocale` | [Locale] | with `lan:freeText` | `otherLocale` | Additional locales, each with an `id` |
-| `lan:freeText` | object | with `lan:otherLocale` | `PT_FreeText` | Localised values, keyed by attribute name and locale id |
+| `lan:freeText` | object | with `lan:otherLocale` | `PT_FreeText` | Localised values, keyed by attribute name and locale id; element by element for array-valued attributes |
 
 The `lan:defaultLocale` and `lan:otherLocale` properties MUST be placed at the root `attributes` level. The `lan:freeText` property may be placed at any location in the hierarchy of attributes. It may appear multiple times in a single document and applies to the local object only.
 
@@ -80,13 +80,33 @@ The value of `characterEncoding` is fixed: Zarr JSON metadata is UTF-8, so the f
 
 This is the JSON encoding of `PT_FreeText`. Each `"<locale id>": "<string>"` pair corresponds to one `textGroup` with a `LocalisedCharacterString` for that locale. The default-language value is the ordinary attribute, which corresponds to the `CharacterString` of `PT_FreeText_PropertyType`.
 
-The following rules apply. Rules 1–3 are cross-references that JSON Schema cannot express, so validators have to check them separately.
+#### Array-valued attributes
 
-1. Every key of `lan:freeText` MUST name an attribute of the same object whose value is a string.
-2. Every locale id used in `lan:freeText` MUST be declared in `lan:otherLocale`.
-3. An attribute MUST NOT have more than one value for a given locale. The object encoding enforces this, because keys must be unique.
-4. Coverage MAY be partial. An attribute need not be translated into every declared locale, and a locale need not cover every attribute.
-5. Keys MUST NOT name `zarr_conventions` or properties of this convention (`lan:*`).
+An attribute whose value is an array is localised element by element. Its entry in `lan:freeText` is an array of the same length, matched by position: entry *i* holds the locale map for element *i*, or `null` where element *i* has no translations or is not a string.
+
+```json
+"keywords": ["sea surface temperature", "satellite", "Gulf of St. Lawrence"],
+"lan:freeText": {
+  "keywords": [
+    { "FR": "température de surface de la mer" },
+    null,
+    { "FR": "golfe du Saint-Laurent" }
+  ]
+}
+```
+
+This follows ISO 19115-1, where a multi-valued free-text property such as `MD_Keywords.keyword` is a sequence of `CharacterString` instances, each of which may be a `PT_FreeText` with its own translations. An element of an array that is itself an object is localised by a `lan:freeText` inside that object, not by the enclosing one.
+
+#### Rules
+
+The following rules apply. Rules 1–3 involve cross-references that JSON Schema cannot express, so validators have to check them separately.
+
+1. Every key of `lan:freeText` MUST name an attribute of the same object whose value is a string or an array.
+2. For a string attribute, the value in `lan:freeText` MUST be a locale map. For an array attribute, it MUST be an array of the same length, with a locale map or `null` for each string element and `null` for every other element. At least one entry MUST be a locale map.
+3. Every locale id used in `lan:freeText` MUST be declared in `lan:otherLocale`.
+4. A string MUST NOT have more than one value for a given locale. The object encoding enforces this, because keys must be unique.
+5. Coverage MAY be partial. A string need not be translated into every declared locale, and a locale need not cover every string.
+6. Keys MUST NOT name `zarr_conventions` or properties of this convention (`lan:*`).
 
 ### What is localised
 
@@ -94,7 +114,7 @@ Only attribute **values** that are natural-language text are localised. In parti
 
 - **Attribute names are never localised.** An attribute name is an identifier in a vocabulary, not text. Labels for attribute names in a user interface belong to the vocabulary that defines the attribute, not to the data set.
 - **Identifiers and controlled values are never localised.** This includes units, standard names, code list values and CRS identifiers, and any attribute that software parses rather than displays.
-- **Only string values are covered** in this version. Array-valued attributes are out of scope.
+- **Only strings are localised.** In arrays, each string element is localised separately. Numbers, booleans and `null` are never localised; objects carry their own `lan:freeText`.
 
 This convention does not enumerate the attributes that may be localised. The conventions that define those attributes determine whether a value is natural-language text.
 
@@ -109,7 +129,7 @@ This convention does not enumerate the attributes that may be localised. The con
 ### For readers
 
 - To select a language, build a BCP 47 tag for each locale from its `language` (mapped to the shortest ISO 639 code), its `script` and its `country`, e.g. `zho` + `Hans` → `zh-Hans`. Then match the requested tag against these using the RFC 4647 "lookup" algorithm.
-- For each attribute, return the localised value for the selected locale if present, otherwise the ordinary attribute value.
+- For each attribute, return the localised value for the selected locale if present, otherwise the ordinary attribute value. For an array attribute, do this for each element separately.
 - Accept ISO 639-2/B codes (e.g. `fre`, `chi`) as equivalent to their ISO 639-2/T counterparts.
 
 ## Examples
@@ -125,7 +145,7 @@ This convention does not enumerate the attributes that may be localised. The con
       {
         "uuid": "6df0d0c6-c26e-4580-94e9-7c6adff481a4",
         "schema_url": "https://raw.githubusercontent.com/R-CF/zarr_convention_lan/refs/heads/main/schema.json",
-        "spec_url": "https://github.com/R-CF/zarr_convention_lan/refs/heads/main/README.md",
+        "spec_url": "https://github.com/R-CF/zarr_convention_lan/blob/main/README.md",
         "name": "lan",
         "description": "Multilingual attribute values based on ISO 19115-1 PT_Locale and PT_FreeText"
       }
@@ -177,7 +197,36 @@ This convention does not enumerate the attributes that may be localised. The con
 }
 ```
 
-The array metadata is abbreviated: `shape`, `data_type`, `chunk_grid` and the other required array fields are omitted. `units` is not localised.
+The array metadata is abbreviated: `shape`, `data_type`, `chunk_grid` and the other required array fields are omitted. `unit` is not localised.
+
+### Array-valued attribute
+
+```json
+{
+  "zarr_format": 3,
+  "node_type": "group",
+  "attributes": {
+    "zarr_conventions": [
+      { "uuid": "6df0d0c6-c26e-4580-94e9-7c6adff481a4", "name": "lan" }
+    ],
+    "lan:defaultLocale": { "language": "eng", "country": "CA", "characterEncoding": "utf8" },
+    "lan:otherLocale": [
+      { "id": "FR", "language": "fra", "country": "CA", "characterEncoding": "utf8" },
+      { "id": "ES", "language": "spa", "characterEncoding": "utf8" }
+    ],
+    "keywords": ["sea surface temperature", "satellite", "Gulf of St. Lawrence"],
+    "lan:freeText": {
+      "keywords": [
+        { "FR": "température de surface de la mer", "ES": "temperatura de la superficie del mar" },
+        null,
+        { "FR": "golfe du Saint-Laurent", "ES": "golfo de San Lorenzo" }
+      ]
+    }
+  }
+}
+```
+
+"satellite" has no translations, so readers return it in every locale.
 
 ## Mapping to ISO 19115-3 XML
 
@@ -194,6 +243,8 @@ Each entry in `lan:freeText` becomes one element of type `PT_FreeText_PropertyTy
 </cit:title>
 ```
 
+For an array-valued attribute, each element becomes one instance of the multi-valued property, with its own `PT_FreeText` if its entry in `lan:freeText` is not `null`.
+
 `script` has no ISO 19115-3 equivalent and is dropped on export. ISO/TR 19115-4 JSON carries the locales but has no place for the localised values.
 
 ## FAQ
@@ -203,6 +254,9 @@ ISO 19115 identifies languages by ISO 639 codes in `PT_Locale`. Keeping these co
 
 **Why are translations not nested under each attribute?**
 Replacing a string value with an object would break every reader that is unaware of this convention. ISO 19115-3 makes the same choice: the default `CharacterString` stays in place, and the `PT_FreeText` element is added next to it.
+
+**Why are arrays translated element by element, not as one array per locale?**
+A separate list per locale, such as `{"FR": [...]}`, could have a different number of items and would no longer translate any particular element: there would be nothing to fall back to for an element missing from the list. ISO 19115-1 localises each instance of a multi-valued property separately, and so does this convention.
 
 **Why no inheritance from a parent group?**
 Locale ids are references within a single document. If ids were inherited, an array opened on its own would contain references that cannot be resolved.
