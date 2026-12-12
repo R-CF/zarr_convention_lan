@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/R-CF/zarr_convention_lan/refs/heads/main/schema.json",
+  "$id": "https://raw.githubusercontent.com/R-CF/zarr_convention_lan/refs/tags/v1.0.0/schema.json",
   "title": "Language localisation convention for Zarr",
   "description": "Multilingual free text for Zarr attributes, encoding the ISO 19115-1 language localization package.",
   "type": "object",
@@ -133,12 +133,12 @@
       "properties": {
         "schema_url": {
           "type": "string",
-          "const": "https://raw.githubusercontent.com/R-CF/zarr_convention_lan/refs/heads/main/schema.json",
+          "const": "https://raw.githubusercontent.com/R-CF/zarr_convention_lan/refs/tags/v1.0.0/schema.json",
           "description": "URL to the JSON Schema definition for this convention"
         },
         "spec_url": {
           "type": "string",
-          "const": "https://github.com/R-CF/zarr_convention_lan/blob/main/README.md",
+          "const": "https://github.com/R-CF/zarr_convention_lan/blob/v1.0.0/README.md",
           "description": "URL to the full specification document"
         },
         "uuid": {

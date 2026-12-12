@@ -3,8 +3,8 @@
 - **UUID:** `6df0d0c6-c26e-4580-94e9-7c6adff481a4`
 - **Name:** `lan`
 - **Namespace:** `lan:`
-- **Schema URL:** https://raw.githubusercontent.com/R-CF/zarr_convention_lan/refs/heads/main/schema.json
-- **Spec URL:** https://github.com/R-CF/zarr_convention_lan/blob/main/README.md
+- **Schema URL:** https://raw.githubusercontent.com/R-CF/zarr_convention_lan/refs/tags/v1.0.0/schema.json
+- **Spec URL:** https://github.com/R-CF/zarr_convention_lan/blob/v1.0.0/README.md
 - **Extension Maturity Classification:** Proposal
 - **Owner:** @pvanlaake
 
@@ -26,8 +26,8 @@ Several jurisdictions require metadata in more than one language, for example th
 ```json
 {
   "uuid": "6df0d0c6-c26e-4580-94e9-7c6adff481a4",
-  "schema_url": "https://raw.githubusercontent.com/R-CF/zarr_convention_lan/refs/heads/main/schema.json",
-  "spec_url": "https://github.com/R-CF/zarr_convention_lan/blob/main/README.md",
+  "schema_url": "https://raw.githubusercontent.com/R-CF/zarr_convention_lan/refs/tags/v1.0.0/schema.json",
+  "spec_url": "https://github.com/R-CF/zarr_convention_lan/blob/v1.0.0/README.md",
   "name": "lan",
   "description": "Multilingual attribute values based on ISO 19115-1 PT_Locale and PT_FreeText"
 }
@@ -144,8 +144,8 @@ This convention does not enumerate the attributes that may be localised. The con
     "zarr_conventions": [
       {
         "uuid": "6df0d0c6-c26e-4580-94e9-7c6adff481a4",
-        "schema_url": "https://raw.githubusercontent.com/R-CF/zarr_convention_lan/refs/heads/main/schema.json",
-        "spec_url": "https://github.com/R-CF/zarr_convention_lan/blob/main/README.md",
+        "schema_url": "https://raw.githubusercontent.com/R-CF/zarr_convention_lan/refs/tags/v1.0.0/schema.json",
+        "spec_url": "https://github.com/R-CF/zarr_convention_lan/blob/v1.0.0/README.md",
         "name": "lan",
         "description": "Multilingual attribute values based on ISO 19115-1 PT_Locale and PT_FreeText"
       }

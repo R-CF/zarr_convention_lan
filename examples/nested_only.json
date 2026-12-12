@@ -5,7 +5,7 @@
     "zarr_conventions": [
       {
         "uuid": "6df0d0c6-c26e-4580-94e9-7c6adff481a4",
-        "schema_url": "https://raw.githubusercontent.com/R-CF/zarr_convention_lan/refs/heads/main/schema.json",
+        "schema_url": "https://raw.githubusercontent.com/R-CF/zarr_convention_lan/refs/tags/v1.0.0/schema.json",
         "name": "lan"
       }
     ],
