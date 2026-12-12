@@ -5,7 +5,7 @@
 - **Namespace:** `lan:`
 - **Schema URL:** https://raw.githubusercontent.com/R-CF/zarr_convention_lan/refs/tags/v1.0.0/schema.json
 - **Spec URL:** https://github.com/R-CF/zarr_convention_lan/blob/v1.0.0/README.md
-- **Extension Maturity Classification:** Proposal
+- **Extension Maturity Classification:** Pilot
 - **Owner:** @pvanlaake
 
 ## Description
